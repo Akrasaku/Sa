@@ -1,0 +1,391 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Selamat ulang tahun sayangg</title>
+  <meta name="description" content="Kartu ulang tahun" />
+  <link href="https://fonts.googleapis.com/css2?family=Dancing+Script:wght@300;700&display=swap" rel="stylesheet">
+
+  <style>
+    :root{
+      --accent:#ff4da6;
+      --muted:#6b6b6b;
+      --card:#fff;
+      --glass: rgba(255,255,255,0.7);
+    }
+    *{box-sizing:border-box}
+    html,body{height:100%; margin:0; font-family:'Nunito',system-ui,Segoe UI,Roboto,Arial}
+    body{
+      background: linear-gradient(135deg,#fff0f6,#fff7ed);
+      display:flex; align-items:center; justify-content:center; padding:18px;
+    }
+
+    .app {
+      width:100%; max-width:960px; background:linear-gradient(180deg, rgba(255,255,255,0.95), #fff);
+      border-radius:14px; box-shadow:0 14px 42px rgba(0,0,0,0.12); overflow:hidden;
+      position:relative;
+    }
+
+    .slides { width:100%; display:flex; transition:transform .5s cubic-bezier(.2,.9,.3,1); }
+    .slide { min-width:100%; padding:28px; display:flex; gap:20px; align-items:center; justify-content:space-between; }
+    @media (max-width:800px){ .slide{flex-direction:column; padding:20px} }
+
+    .left { flex:1; min-width:260px; }
+    .title { font-size:28px; margin:4px 0 10px 0; color:#222; }
+    .subtitle { color:var(--muted); margin:0 0 18px 0; line-height:1.45 }
+
+    .typebox { padding:14px; border-radius:12px; background:var(--glass); border:1px solid rgba(0,0,0,0.04); min-height:88px; font-size:18px; color:#333 }
+
+    .right { width:360px; max-width:40%; display:flex; flex-direction:column; align-items:center; gap:14px; }
+    @media (max-width:800px){ .right{width:100%; order:-1} }
+
+    .btn {
+      background:var(--accent); color:white; border:0; padding:12px 16px; border-radius:10px; font-weight:700; cursor:pointer;
+      box-shadow: 0 8px 24px rgba(255,77,166,0.14);
+    }
+    .btn.secondary { background:transparent; color:var(--accent); border:1px solid rgba(255,77,166,0.12); box-shadow:none; }
+
+    .gift {
+      width:260px; height:260px; border-radius:16px; display:flex;align-items:center;justify-content:center; font-size:56px; cursor:pointer;
+      background: linear-gradient(135deg,#ffeef7,#fff0f0); box-shadow:0 12px 36px rgba(0,0,0,0.08);
+      user-select:none; transition:transform .18s;
+    }
+    .gift:active{ transform:scale(.98) }
+
+    .gallery {
+      width:100%; height:420px; overflow:auto; border-radius:12px; background:linear-gradient(180deg,#fff,#fffdfb);
+      padding:12px; display:flex; flex-direction:column; gap:12px;
+    }
+    @media (max-width:800px){ .gallery{height:56vh} }
+
+    .card {
+      display:flex; gap:12px; align-items:flex-start; padding:10px; border-radius:12px; background:#fff; border:1px solid rgba(0,0,0,0.03);
+    }
+    .card img { width:120px; height:80px; object-fit:cover; border-radius:8px; flex-shrink:0; }
+    .card .caption { font-size:15px; color:#333; line-height:1.35; }
+
+    /* NEW: video card styling */
+    .video-card {
+      display:flex; flex-direction:column; gap:10px; align-items:center; padding:10px; border-radius:12px; background:#fff; border:1px solid rgba(0,0,0,0.03);
+    }
+    .video-wrap { width:100%; max-width:760px; border-radius:10px; overflow:hidden; background:#000; }
+    .video-wrap video { width:100%; height:auto; display:block; }
+
+    .dots { position:absolute; left:50%; transform:translateX(-50%); bottom:12px; display:flex; gap:8px; }
+    .dot { width:10px; height:10px; border-radius:999px; background:rgba(0,0,0,0.12); cursor:pointer }
+    .dot.active{ background:var(--accent) }
+
+    canvas#fx{ position:fixed; left:0; top:0; width:100vw; height:100vh; pointer-events:none; z-index:9999; }
+
+    .sr-only{ position:absolute!important; height:1px;width:1px; overflow:hidden; clip:rect(1px,1px,1px,1px); white-space:nowrap }
+
+    /* Foto besar vertikal */
+.card.vertical {
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+}
+
+.bigphoto {
+  width: 100%;
+  height: auto;
+  max-height: 800px;  /* boleh diganti lebih besar */
+  object-fit: cover;
+  border-radius: 12px;
+}
+  </style>
+</head>
+<body>
+
+<canvas id="fx" aria-hidden="true"></canvas>
+
+<div class="app" role="application" aria-label="Kartu ulang tahun interaktif">
+  <div class="slides" id="slides">
+
+    <!-- Slide 1 -->
+    <section class="slide" data-index="0" aria-hidden="false">
+      <div class="left">
+        <div class="title">Selamat Ulang Tahun Sayanggg 💖</div>
+        <div class="subtitle">Hari ini milikmu — semoga semua doa dan harapanmu tercapai yaa sayangg.</div>
+        <div class="typebox" id="type-1">Nyalakan lagu dulu yaa sayanggg</div>
+        <div style="margin-top:14px;">
+          <button class="btn" id="playBtn" aria-label="Mainkan musik dan lanjut">🔊 Sinii sayangggg</button>
+        </div>
+      </div>
+
+      <div class="right" aria-hidden="true">
+        <div style="width:100%; text-align:center; color:var(--muted)">😠🤗</div>
+        <div style="height:14px"></div>
+        <div style="width:100%; text-align:center">
+          <img src="1765139833042.jpg" alt="birthday" style="width:100%;border-radius:12px; object-fit:cover; max-height:240px">
+        </div>
+      </div>
+    </section>
+
+    <!-- Slide 2 -->
+    <section class="slide" data-index="1" aria-hidden="true">
+      <div class="left">
+        <div class="title">Mau buka suratnyaa sayaangg?</div>
+        <div class="subtitle">Enjoyy bell nya duluu laaa baruu nanti buka suratnyaa</div>
+        <div class="typebox" id="type-2">Maaf yaa sayangg ngga bisa berucap banyakkk</div>
+      </div>
+
+      <div class="right">
+        <div class="gift" id="gift2" role="button" tabindex="0" aria-label="Klik untuk membuka kado">💌</div>
+        <div style="font-size:13px; color:var(--muted); text-align:center">siniii klik suratnyaaa</div>
+      </div>
+    </section>
+
+    <!-- Slide 3: VIDEO first, then photos (scrollable) -->
+    <section class="slide" data-index="2" aria-hidden="true">
+      <div class="left" style="flex:1 1 100%">
+        <div class="title">Sedikit untukmuu, semoga...</div>
+        <div class="subtitle">haiii sayangggkuuu</div>
+
+        <div class="gallery" id="gallery" aria-label="Galeri video dan foto">
+
+          <!-- VIDEO CARD (DI SINI) -->
+          <div class="video-card" id="videoCard">
+            <div class="video-wrap">
+              <!-- Ganti "video.mp4" dengan file videomu atau URL. Tambahkan poster="thumbnail.jpg" jika ingin cover image -->
+              <video id="theVideo" controls playsinline preload="metadata" poster="thumbnail.jpg">
+                <source src="1208.mp4" type="video/mp4">
+                Browsermu tidak mendukung tag video.
+              </video>
+            </div>
+            <div style="width:100%; text-align:left; color:#333; font-size:15px;">
+              <strong>Boleh play aja videonya</strong>
+              <p style="margin:6px 0 0 0; color:var(--muted)">Sayang, tahu ini video apa?
+                Ini adalah video ketika aku akhirnya memberanikan diri mengikuti bisikan hatiku
+                membulatkan tekad untuk mendekati seorang wanita baru,
+                yang latar belakangnya bahkan belum benar-benar kukenal.
+                
+                Tapi entah mengapa, aku merasa dia mampu mewarnai hariku yang selama ini sepi dan hambar.
+                Aku yakin hany wanita inilah yang kelak akan terus menemani langkahku.</p>
+            </div>
+          </div>
+
+          <!-- FOTO 1 -->
+          <div class="card vertical">
+            <img src="1765137304905.jpg" class="bigphoto" alt="foto1">
+            <div class="caption">Setelah mengenalmu, ternyata aku lemah jika itu tentangmmu, kamu dapat membuat hati kecilku merasa sanyat nyaman jika bersama dan sangat takut akan kehilanganmu.</div>
+          </div>
+
+          <!-- FOTO 2 -->
+          <div class="card vertical">
+            <img src="1765137921753.jpg" class="bigphoto" alt="foto2">
+            <div class="caption">Untukmu, yang Diam-diam Mengisi Hariku"
+Dalam hening aku menyimpan,
+rasa yang tumbuh tanpa aba-aba,
+setiap senyummu jadi pelita,
+menyulut harap di dada yang tak bisa reda.
+
+Aku bukan pujangga kata,
+tapi hati ini jujur berkata
+kamu lebih dari sekadar indah,
+kamu adalah tenang dalam gelisah.
+
+Bolehkah aku jadi alasan
+di balik tawa yang kau simpan?
+Bolehkah aku, sederhana saja,
+menjadi orang yang kau percaya?
+
+Tak janji langit tanpa mendung,
+tapi aku ingin bersamamu menari di bawahnya.
+Jika kamu bersedia,
+aku ingin kita jadi "kita" Sayang pasti tau ini kapan yaa hehe.</div>
+          </div>
+
+          <!-- FOTO 3 -->
+          <div class="card vertical">
+            <img src="1765137304728.jpg" class="bigphoto" alt="foto3">
+            <div class="caption">Kata terimakasih tak akan cukup untukmu yang selalu memelukku dalam kesah apapun. Rasa syukur terus bergema seiring senyummu yang terus merekah disaat bersamaku hingga selama ini. Tak ada sesal sedikitpun sejak aku memberanikan diri untuk mengenalmu hingga aku banyak mengenalmu</div>
+          </div>
+
+          <!-- FOTO 4 -->
+          <div class="card vertical">
+            <img src="1765137304834.jpg" class="bigphoto" alt="foto3">
+            <div class="caption">“Selamat” takkan cukup untuk mengucapkan hebatnya kamu sampai di titik sekarang.
+Perjalananmu panjang, langkahmu tak selalu mudah,
+namun kamu tetap berdiri lebih kuat, lebih indah dari sebelumnya.
+Di harimu yang istimewa ini, semoga semesta memberi jeda bagimu
+untuk merayakan diri yang telah tumbuh sedemikian jauh,
+dan membuka pintu bagi segala hal baik yang sedang menuju ke arahmu. Niat dan tujuanmu akan selalu aku iringkan doa dan dukungan untuknya</div>
+          </div>
+
+          <!-- FOTO 4 -->
+          <div class="card vertical">
+            <img src="1765137304797.jpg"class="bigphoto" alt="foto3">
+            <div class="caption">Sekali lagi mas ucapkan Selamat Ulang Tahun Ya Sayangg, semoga kebaikan akan selalu mengelilingimu</div>
+          </div>
+
+        </div>
+
+      </div>
+
+      <div class="right" style="width:260px; align-items:center;">
+        <div style="text-align:center; color:var(--muted)">from mamas</div>
+        <div style="height:12px"></div>
+        <button class="btn secondary" id="backToStart">Kembali ke Awal</button>
+      </div>
+    </section>
+
+  </div>
+
+  <div class="dots" id="dots" aria-hidden="false">
+    <div class="dot active" data-i="0" aria-label="Slide 1"></div>
+    <div class="dot" data-i="1" aria-label="Slide 2"></div>
+    <div class="dot" data-i="2" aria-label="Slide 3"></div>
+  </div>
+</div>
+
+<!-- Audio: ganti 'happy.mp3' dengan file musikmu -->
+<audio id="bgAudio" src="1207.mp3" preload="auto"></audio>
+
+<script>
+/* Slide manager (sama seperti sebelumnya) */
+const slidesEl = document.getElementById('slides');
+const slideEls = Array.from(document.querySelectorAll('.slide'));
+const dots = Array.from(document.querySelectorAll('.dot'));
+const audio = document.getElementById('bgAudio');
+
+let current = 0;
+const total = slideEls.length;
+
+function goTo(i){
+  if(i < 0) i = 0;
+  if(i >= total) i = total - 1;
+  current = i;
+  slidesEl.style.transform = `translateX(${-i * 100}%)`;
+  slideEls.forEach((el, idx)=> el.setAttribute('aria-hidden', idx !== i));
+  dots.forEach((d, idx)=> d.classList.toggle('active', idx === i));
+}
+dots.forEach(d => d.addEventListener('click', ()=> goTo(Number(d.dataset.i))));
+
+window.addEventListener('keydown', (e)=> {
+  if(e.key === 'ArrowRight') goTo(current+1);
+  if(e.key === 'ArrowLeft') goTo(current-1);
+});
+
+let startX = null;
+slidesEl.addEventListener('touchstart', (e)=> startX = e.touches[0].clientX, {passive:true});
+slidesEl.addEventListener('touchend', (e)=>{
+  if(startX === null) return;
+  const dx = startX - e.changedTouches[0].clientX;
+  if(Math.abs(dx) > 40) dx > 0 ? goTo(current+1) : goTo(current-1);
+  startX = null;
+});
+goTo(0);
+
+/* Slide1: play music -> advance */
+const playBtn = document.getElementById('playBtn');
+playBtn.addEventListener('click', async function(){
+  try{
+    audio.currentTime = 0;
+    await audio.play();
+  }catch(err){
+    console.warn('Audio play failed:', err);
+  }
+  setTimeout(()=> goTo(1), 220);
+});
+
+/* Slide2: gift behavior */
+const gift2 = document.getElementById('gift2');
+gift2.addEventListener('click', function(){
+  gift2.animate([
+    { transform: 'scale(1)' },
+    { transform: 'scale(1.08) rotate(-6deg)' },
+    { transform: 'scale(1) rotate(0)' }
+  ], { duration:500, easing:'cubic-bezier(.2,.9,.3,1)'});
+
+  const r = gift2.getBoundingClientRect();
+  const cx = r.left + r.width/2;
+  const cy = r.top + r.height/2;
+  spawnConfetti(cx, cy, 80);
+  setTimeout(()=> goTo(2), 600);
+});
+gift2.addEventListener('keydown', (e)=> { if(e.key === 'Enter' || e.key === ' ') { e.preventDefault(); gift2.click(); } });
+
+/* Slide3: back to start */
+document.getElementById('backToStart').addEventListener('click', ()=> {
+  goTo(0);
+  audio.pause();
+});
+
+/* VIDEO: small accessibility behavior
+   - playsinline ensures iOS mobile plays inline
+   - no autoplay to avoid mobile blocking */
+const theVideo = document.getElementById('theVideo');
+if(theVideo){
+  // optional: pause audio while video plays
+//  theVideo.addEventListener('play', ()=> {
+ //   try{ audio.pause(); }catch(e){}
+ // });
+}
+
+/* Canvas confetti / hearts (sama) */
+const canvas = document.getElementById('fx');
+const ctx = canvas.getContext('2d');
+function resizeCanvas(){ canvas.width = innerWidth; canvas.height = innerHeight; }
+window.addEventListener('resize', resizeCanvas);
+resizeCanvas();
+
+const particles = [];
+function rnd(a,b){ return Math.random()*(b-a)+a; }
+function spawnConfetti(cx, cy, count=40){
+  for(let i=0;i<count;i++){
+    particles.push({
+      x: cx + rnd(-30,30),
+      y: cy + rnd(-20,20),
+      vx: rnd(-6,6),
+      vy: rnd(-10,-2),
+      s: rnd(6,14),
+      age: 0,
+      life: rnd(50,140),
+      hue: Math.floor(rnd(0,360)),
+      shape: Math.random() > 0.7 ? 'heart' : 'rect',
+      rot: rnd(0,Math.PI*2),
+      vr: rnd(-0.12,0.12)
+    });
+  }
+}
+
+function drawHeart(x,y,s){
+  ctx.beginPath();
+  const t = s/2;
+  ctx.moveTo(x, y+t);
+  ctx.bezierCurveTo(x, y, x-t, y, x-t, y-t);
+  ctx.bezierCurveTo(x-t, y-2*t, x, y-2*t, x, y-t*1.2);
+  ctx.bezierCurveTo(x, y-2*t, x+t, y-2*t, x+t, y-t);
+  ctx.bezierCurveTo(x+t, y, x, y, x, y+t);
+  ctx.closePath();
+  ctx.fill();
+}
+
+function animate(){
+  ctx.clearRect(0,0,canvas.width,canvas.height);
+  for(let i=particles.length-1;i>=0;i--){
+    const p = particles[i];
+    p.age++;
+    p.vy += 0.15;
+    p.vx *= 0.995;
+    p.x += p.vx; p.y += p.vy; p.rot += p.vr;
+    ctx.save(); ctx.translate(p.x, p.y); ctx.rotate(p.rot);
+    ctx.globalAlpha = Math.max(0, 1 - p.age / p.life);
+    ctx.fillStyle = `hsl(${p.hue} 80% 60%)`;
+    if(p.shape === 'heart') drawHeart(0,0,p.s);
+    else ctx.fillRect(-p.s/2, -p.s/2, p.s, p.s);
+    ctx.restore();
+    if(p.y > canvas.height + 50 || p.age > p.life) particles.splice(i,1);
+  }
+  requestAnimationFrame(animate);
+}
+requestAnimationFrame(animate);
+
+/* optional click delight */
+window.addEventListener('click', (e)=> spawnConfetti(e.clientX, e.clientY, 8));
+window.addEventListener('touchstart', (e)=> spawnConfetti(e.touches[0].clientX, e.touches[0].clientY, 8), {passive:true});
+</script>
+</body>
+</html>
